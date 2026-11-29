@@ -158,11 +158,11 @@ button.go{min-height:50px;font-size:16px}
       <summary>Video + Awaaz <span class="tip">1080p MP4</span></summary>
       <div class="in">
         <label>🎨 Rang (colour theme) — design same, sirf rang alag</label>
-        <select id="pal"><option value="auto">🎲 Auto (har video alag rang)</option><option value="classic" selected>🟡 Classic (peela + laal)</option><option value="bubble">🩷 Bubblegum (gulabi + jamuni)</option><option value="sky">🩵 Sky Blue (aasmani + narangi)</option><option value="jungle">🟢 Jungle (hara + narangi)</option><option value="sunset">🟠 Sunset (narangi + magenta)</option><option value="magic">🟣 Magic (baingani + laal)</option><option value="night">🌙 Night (dark + peela)</option></select>
+        <select id="pal"><option value="auto">🎲 Auto (har video alag rang)</option><option value="clean" selected>⚪ Clean (safed, simple)</option><option value="classic">🟡 Classic (peela + laal)</option><option value="bubble">🩷 Bubblegum (gulabi + jamuni)</option><option value="sky">🩵 Sky Blue (aasmani + narangi)</option><option value="jungle">🟢 Jungle (hara + narangi)</option><option value="sunset">🟠 Sunset (narangi + magenta)</option><option value="magic">🟣 Magic (baingani + laal)</option><option value="night">🌙 Night (dark + peela)</option></select>
         <label>Video ki lambai (sawal + end me comment/Subscribe wala CTA, jawab nahi dikhta)</label>
         <select id="vlen"><option value="5+1">6 sec (5 + 1)</option><option value="7+1">8 sec (7 + 1)</option><option value="7+3" selected>10 sec (7 + 3), best</option><option value="9+1">10 sec (9 + 1)</option></select>
         <label class="chk"><input type="checkbox" id="sfx" checked> 🔊 Sound effects (whoosh, pop, ghanti chime, thud)</label>
-        <label class="chk"><input type="checkbox" id="mo" checked> ✨ Motion graphics (rays, pop-in photo, slide options, sparkles, flash)</label>
+        <label class="chk"><input type="checkbox" id="mo"> ✨ Motion graphics (rays, pop-in photo, slide options, sparkles, flash)</label>
         <label class="chk"><input type="checkbox" id="fx" checked> Engagement effects (hook, comment CTA, confetti, Subscribe)</label>
         <div class="box">
           <label class="chk" style="margin-top:0"><input type="checkbox" id="vo"> 🎙️ Awaaz add karo (ElevenLabs): sawal + options + sahi jawab + Subscribe bolega</label>
@@ -406,6 +406,8 @@ const mkPal=o=>Object.assign({
   ring:'rgba(255,255,255,.9)',ray:'rgba(255,255,255,.15)'
 },o);
 const PALS={
+ clean:mkPal({clean:1,bg1:'#f7f8fa',bg2:'#eceff4',hd1:'#ffffff',hd2:'#ffffff',hdt:'#0f172a',card:'#ffffff',txt:'#0f172a',hl:'#4f46e5',hlbg:'rgba(79,70,229,.12)',mut:'#64748b',chip:'#eef2ff',chipt:'#4338ca',
+   opt:['#4f46e5','#4f46e5','#4f46e5','#4f46e5'],conf:['#4f46e5','#94a3b8','#cbd5e1'],btn1:'#4f46e5',btn2:'#4338ca',accent:'#4f46e5'}),
  classic:mkPal({bg1:'#fff8e1',bg2:'#ffe0b2',hd1:'#ffa000',hd2:'#ff5722',hdt:'#ffffff',card:'#ffffff',txt:'#1b1b2f',hl:'#d81b60',hlbg:'rgba(255,214,0,.55)',mut:'#8d4b1f',chip:'#fff3e0',chipt:'#e65100',
    opt:['#ef5350','#29b6f6','#66bb6a','#ab47bc'],conf:['#ff7043','#ffca28','#29b6f6','#66bb6a','#ec407a'],btn1:'#ff3d00',btn2:'#d50000',accent:'#ff5722'}),
  bubble:mkPal({bg1:'#fff0f8',bg2:'#ffd0ea',hd1:'#ff6fb5',hd2:'#ab47bc',hdt:'#ffffff',card:'#ffffff',txt:'#3b0a2a',hl:'#7c3aed',hlbg:'rgba(255,111,181,.30)',mut:'#8e2f67',chip:'#ffe3f2',chipt:'#ad1457',
@@ -421,8 +423,8 @@ const PALS={
  night:mkPal({bg1:'#1a1640',bg2:'#0e0b26',hd1:'#7c6cff',hd2:'#d946ef',hdt:'#ffffff',card:'#262157',txt:'#ffffff',hl:'#ffd54f',hlbg:'rgba(255,213,79,.18)',mut:'#c9c4ff',chip:'#2f2a6b',chipt:'#ffd54f',
    opt:['#ff5c8a','#4cc9f0','#7bd88f','#ffb703'],conf:['#ffd54f','#7c6cff','#ff5c8a','#4cc9f0','#7bd88f'],btn1:'#ff4d6d',btn2:'#c9184a',accent:'#ffd54f'})
 };
-let PAL=PALS.classic;
-const PK=Object.keys(PALS);const setPal=()=>{const k=($('pal')||{}).value;PAL=PALS[k]||(k==='auto'?PALS[PK[((window.AUTOI!=null?window.AUTOI:(+$('qno').value||0))%PK.length+PK.length)%PK.length]]:PALS.classic)};
+let PAL=PALS.clean;
+const PK=Object.keys(PALS);const setPal=()=>{const k=($('pal')||{}).value;PAL=PALS[k]||(k==='auto'?PALS[PK[((window.AUTOI!=null?window.AUTOI:(+$('qno').value||0))%PK.length+PK.length)%PK.length]]:PALS.clean)};
 const SUBEMO={math:'🔢',gk:'🌍',hindi:'📖',sci:'🔬'};
 
 // ---- chhote drawing helpers (render ke liye) ----
@@ -463,38 +465,39 @@ function noPhotoArt(c,x,y,w,h,sub){
 
 const eo=t=>1-Math.pow(1-Math.min(Math.max(t,0),1),3);
 // main renderer: draws onto any 2d context  (v15: ek hi sundar still design; m/animation ab ignore hota hai)
+const SH=a=>PAL.clean?'rgba(15,23,42,'+(a*0.3)+')':'rgba(0,0,0,'+a+')';
 function render(c,st){
   setPal();
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   const sub=SUBS[st.sub]||SUBS.gk;
   // ---------- background ----------
   {const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,PAL.bg1);g.addColorStop(1,PAL.bg2);c.fillStyle=g;c.fillRect(0,0,W,H)}
-  confetti(c,st.qno);
+  if(!PAL.clean)confetti(c,st.qno);
   c.textBaseline='middle';c.textAlign='center';
 
   // ---------- header ----------
   {
     const g=c.createLinearGradient(0,0,W,250);g.addColorStop(0,PAL.hd1);g.addColorStop(1,PAL.hd2);
-    c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=26;c.shadowOffsetY=10;c.fillStyle=g;
+    c.save();c.shadowColor=SH(.28);c.shadowBlur=26;c.shadowOffsetY=10;c.fillStyle=g;
     c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,170);c.arcTo(W,262,W-90,262,90);c.lineTo(90,262);c.arcTo(0,262,0,172,90);c.closePath();c.fill();c.restore();
     c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.arc(W*0.62,20,150,0,7);c.fill();c.beginPath();c.arc(W*0.92,230,110,0,7);c.fill();
-    smiley(c,135,118,78);
-    c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=10;c.shadowOffsetY=5;c.fillStyle=PAL.hdt;
-    fitSize(c,sub.t+' Quiz',120,60,W-620);c.fillText(sub.t+' Quiz',W/2+20,100);c.restore();
-    c.fillStyle='rgba(255,255,255,.95)';fitSize(c,'⚡ 10 सेकंड में जवाब दो!',46,28,W-620);
-    c.fillText('⚡ 10 सेकंड में जवाब दो!',W/2+20,196);
+    if(!PAL.clean)smiley(c,135,118,78);
+    c.save();c.shadowColor=SH(.3);c.shadowBlur=10;c.shadowOffsetY=5;c.fillStyle=PAL.hdt;
+    fitSize(c,sub.t+' Quiz',120,60,W-620);c.fillText(sub.t+' Quiz',W/2+(PAL.clean?-75:20),100);c.restore();
+    c.fillStyle=PAL.clean?PAL.mut:'rgba(255,255,255,.95)';fitSize(c,'⚡ 10 सेकंड में जवाब दो!',46,28,W-620);
+    c.fillText('⚡ 10 सेकंड में जवाब दो!',W/2+(PAL.clean?-75:20),196);
     if(st.qno){
       const t='सवाल #'+st.qno;c.font=`700 50px ${FONT}`;const tw=c.measureText(t).width+70;
-      pill(c,W-tw-36,60,tw,92,'#ffffff');c.fillStyle=PAL.accent;c.fillText(t,W-36-tw/2,107);
+      pill(c,W-tw-36,60,tw,92,PAL.clean?PAL.chip:'#ffffff');c.fillStyle=PAL.accent;c.fillText(t,W-36-tw/2,107);
     }
   }
 
   // ---------- question card ----------
-  const cx0=60,cy0=300,cw=W-120,ch=540;
-  c.save();c.shadowColor='rgba(0,0,0,.20)';c.shadowBlur=34;c.shadowOffsetY=16;c.fillStyle=PAL.card;rr(c,cx0,cy0,cw,ch,64);c.fill();c.restore();
+  const cx0=60,cy0=300,cw=W-120,ch=PAL.clean?1080:540;
+  c.save();c.shadowColor=SH(.20);c.shadowBlur=34;c.shadowOffsetY=16;c.fillStyle=PAL.card;rr(c,cx0,cy0,cw,ch,64);c.fill();c.restore();
   c.save();rr(c,cx0,cy0,cw,ch,64);c.clip();c.fillStyle=PAL.accent;c.fillRect(cx0,cy0,18,ch);c.restore();
   // Q badge
-  c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=14;c.shadowOffsetY=6;c.fillStyle=PAL.accent;c.beginPath();c.arc(cx0+20,cy0+4,70,0,7);c.fill();c.restore();
+  c.save();c.shadowColor=SH(.28);c.shadowBlur=14;c.shadowOffsetY=6;c.fillStyle=PAL.accent;c.beginPath();c.arc(cx0+20,cy0+4,70,0,7);c.fill();c.restore();
   c.lineWidth=8;c.strokeStyle=PAL.card;c.beginPath();c.arc(cx0+20,cy0+4,70,0,7);c.stroke();
   c.fillStyle='#fff';c.font=`700 96px ${FONT}`;c.fillText('Q',cx0+20,cy0+14);
   // optional tag chip (jaise 'BSEB Special')
@@ -506,7 +509,7 @@ function render(c,st){
   // question text
   {
     const hls=new Set((st.hl||'').trim().split(/\s+/).filter(Boolean));
-    const tx=cx0+78,mw=cw-78-56,top=cy0+topPad+30,bot=cy0+ch-36,avail=bot-top;
+    const tx=cx0+78,mw=cw-78-56,top=cy0+topPad+30,bot=cy0+ch-36-(PAL.clean&&!window.__STILL?330:0),avail=bot-top;
     let size=92,lines,lh=1.34;
     for(;size>=38;size-=2){lines=wrapWords(c,st.q,`700 ${size}px ${FONT}`,mw);lh=lines.length>3?1.26:1.34;if(lines.length<=5&&lines.length*size*lh<=avail)break}
     c.font=`700 ${size}px ${FONT}`;c.textAlign='left';
@@ -523,24 +526,24 @@ function render(c,st){
   }
 
   // ---------- picture zone ----------
-  const px0=110,py0=880,pw=W-220,ph=480;
-  c.save();c.shadowColor='rgba(0,0,0,.30)';c.shadowBlur=30;c.shadowOffsetY=14;c.fillStyle='#fff';rr(c,px0-16,py0-16,pw+32,ph+32,64);c.fill();c.restore();
+  const px0=110,py0=880,pw=W-220,ph=480;if(!PAL.clean){
+  c.save();c.shadowColor=SH(.30);c.shadowBlur=30;c.shadowOffsetY=14;c.fillStyle='#fff';rr(c,px0-16,py0-16,pw+32,ph+32,64);c.fill();c.restore();
   c.save();rr(c,px0,py0,pw,ph,50);c.clip();
   if(st.photo){
     const z=(st.zoom||1),sc=Math.max(pw/st.photo.width,ph/st.photo.height)*z,iw=st.photo.width*sc,ih=st.photo.height*sc;
     c.drawImage(st.photo,px0+pw/2-iw/2+(st.px||0)*ph,py0+ph/2-ih/2+(st.py||0)*ph,iw,ih);
   }else noPhotoArt(c,px0,py0,pw,ph,st.sub);
   c.restore();
-  c.lineWidth=10;c.strokeStyle=PAL.accent;rr(c,px0-16,py0-16,pw+32,ph+32,64);c.stroke();
+  c.lineWidth=PAL.clean?4:10;c.strokeStyle=PAL.accent;rr(c,px0-16,py0-16,pw+32,ph+32,64);c.stroke();}
 
   // ---------- options ----------
   let oy=1432;const oh=140,og=18;
   st.opts.forEach((v,i)=>{
     const right=st.ans&&i===st.correct,col=PAL.opt[i];
-    c.save();c.shadowColor='rgba(0,0,0,.16)';c.shadowBlur=18;c.shadowOffsetY=8;
+    c.save();c.shadowColor=SH(.16);c.shadowBlur=18;c.shadowOffsetY=8;
     c.fillStyle=right?'#c8f7d4':PAL.card;rr(c,70,oy,W-140,oh,50);c.fill();c.restore();
-    c.lineWidth=6;c.strokeStyle=right?'#2e9d57':col;rr(c,70,oy,W-140,oh,50);c.stroke();
-    c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=10;c.shadowOffsetY=5;c.fillStyle=right?'#2e9d57':col;c.beginPath();c.arc(158,oy+oh/2,56,0,7);c.fill();c.restore();
+    c.lineWidth=PAL.clean?3:6;c.strokeStyle=right?'#2e9d57':(PAL.clean?'#d9dee7':col);rr(c,70,oy,W-140,oh,50);c.stroke();
+    c.save();c.shadowColor=SH(.25);c.shadowBlur=10;c.shadowOffsetY=5;c.fillStyle=right?'#2e9d57':col;c.beginPath();c.arc(158,oy+oh/2,56,0,7);c.fill();c.restore();
     c.fillStyle='#fff';c.font=`700 72px ${FONT}`;c.textAlign='center';c.fillText('ABCD'[i],158,oy+oh/2+4);
     c.textAlign='left';c.fillStyle=right?'#0b5d2a':PAL.txt;
     const mw=W-140-190-(right?130:50);
@@ -558,18 +561,18 @@ function render(c,st){
   const ty='👇 सही जवाब कमेंट में लिखो';
   {
     c.font=`700 56px ${FONT}`;const s1=fitSize(c,ty,56,34,W-360);const tw=c.measureText(ty).width+110;
-    c.save();c.shadowColor='rgba(0,0,0,.18)';c.shadowBlur=14;c.shadowOffsetY=6;pill(c,W/2-tw/2,2092,tw,88,PAL.card);c.restore();
+    c.save();c.shadowColor=SH(.18);c.shadowBlur=14;c.shadowOffsetY=6;pill(c,W/2-tw/2,2092,tw,88,PAL.card);c.restore();
     pill(c,W/2-tw/2,2092,tw,88,null,PAL.accent);c.fillStyle=PAL.txt;c.fillText(ty,W/2,2138);
   }
   {
     const bw=1020,bh=150,bx=W/2-bw/2,by=2204;
     c.save();c.shadowColor=PAL.btn2;c.shadowBlur=34;c.shadowOffsetY=14;
     const g=c.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,PAL.btn1);g.addColorStop(1,PAL.btn2);c.fillStyle=g;rr(c,bx,by,bw,bh,bh/2);c.fill();c.restore();
-    const gl=c.createLinearGradient(0,by,0,by+bh*0.55);gl.addColorStop(0,'rgba(255,255,255,.38)');gl.addColorStop(1,'rgba(255,255,255,0)');
+    const gl=c.createLinearGradient(0,by,0,by+bh*0.55);gl.addColorStop(0,'rgba(255,255,255,'+(PAL.clean?0:.38)+')');gl.addColorStop(1,'rgba(255,255,255,0)');
     c.save();rr(c,bx,by,bw,bh,bh/2);c.clip();c.fillStyle=gl;c.fillRect(bx,by,bw,bh*0.55);c.restore();
-    c.lineWidth=8;c.strokeStyle='#ffffff';rr(c,bx+4,by+4,bw-8,bh-8,bh/2-4);c.stroke();
+    c.lineWidth=8;c.strokeStyle=PAL.clean?'rgba(0,0,0,0)':'#ffffff';rr(c,bx+4,by+4,bw-8,bh-8,bh/2-4);c.stroke();
     c.fillStyle='#fff';const bt='🔔  Subscribe करो';fitSize(c,bt,84,44,bw-120);
-    c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=8;c.shadowOffsetY=4;c.fillText(bt,W/2,by+bh/2+4);c.restore();
+    c.save();c.shadowColor=SH(.3);c.shadowBlur=8;c.shadowOffsetY=4;c.fillText(bt,W/2,by+bh/2+4);c.restore();
   }
   c.fillStyle=PAL.accent;fitSize(c,'रोज़ 3 नए सवाल — वरना कल का सवाल मिस हो जाएगा! 😢',46,26,W-160);
   c.fillText('रोज़ 3 नए सवाल — वरना कल का सवाल मिस हो जाएगा! 😢',W/2,2404);
@@ -804,7 +807,7 @@ function showSong(){$('songname').textContent=songData?'🎵 '+songData.name+' (
 $('song').onchange=async()=>{const f=$('song').files[0];if(!f)return;songData={name:f.name,ab:await f.arrayBuffer()};showSong();try{await idbSet('song',songData)}catch(e){$('songname').textContent+=' (browser mein save nahi ho paya)'}};
 $('songrm').onclick=async()=>{songData=null;$('song').value='';try{await idbSet('song',null)}catch(e){}showSong()};
 (async()=>{try{const d=await idbGet('song');if(d&&d.ab)songData=d}catch(e){}showSong()})();
-function drawCount(c,remain,sc){const cx=265*sc,cy=1060*sc,r=150*sc;c.lineWidth=26*sc;c.strokeStyle=PAL.track;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();c.strokeStyle=PAL.bar;c.lineCap='round';c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*(remain/QD));c.stroke();c.fillStyle=PAL.txt;c.textAlign='center';c.textBaseline='middle';c.font='700 '+(170*sc)+'px Poppins';c.fillText(String(Math.ceil(remain)),cx,cy+6*sc)}
+function drawCount(c,remain,sc){const cx=(PAL.clean?W/2:265)*sc,cy=(PAL.clean?1195:1060)*sc,r=150*sc;c.lineWidth=26*sc;c.strokeStyle=PAL.track;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();c.strokeStyle=PAL.bar;c.lineCap='round';c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*(remain/QD));c.stroke();c.fillStyle=PAL.txt;c.textAlign='center';c.textBaseline='middle';c.font='700 '+(170*sc)+'px Poppins';c.fillText(String(Math.ceil(remain)),cx,cy+6*sc)}
 function stopLive(){cancelAnimationFrame(liveRaf);liveRaf=0;$('live').textContent=liveLabel();draw()}
 $('live').onclick=()=>{
   if(liveRaf){stopLive();return}
@@ -827,7 +830,7 @@ const liveLabel=()=>'▶ Live dekho ('+(QD+AD)+' sec)';
 function fxFrame(c,el,sc,item){
   setPal();c.save();c.scale(sc,sc);
   const total=QD+AD,isQ=el<QD;
-  if(isQ){const rm=QD-el;if(item&&item.mo&&rm<=3){const ph=1-(rm%1),p=1+0.2*Math.max(0,1-ph*5);c.save();c.translate(265,1060);c.scale(p,p);c.translate(-265,-1060);drawCount(c,rm,1);c.restore()}else drawCount(c,rm,1)}
+  if(isQ){const rm=QD-el;if(item&&item.mo&&rm<=3){const ph=1-(rm%1),p=1+0.2*Math.max(0,1-ph*5);c.save();{const RX=PAL.clean?W/2:265,RY=PAL.clean?1195:1060;c.translate(RX,RY);c.scale(p,p);c.translate(-RX,-RY)};drawCount(c,rm,1);c.restore()}else drawCount(c,rm,1)}
   if($('fx').checked){
     // progress bar (top)
     c.fillStyle=PAL.bar;c.fillRect(0,0,W*Math.min(el/total,1),16);

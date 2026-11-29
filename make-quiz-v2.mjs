@@ -61,7 +61,7 @@ const CONFIG = {
   chn: process.env.QUIZ_CHANNEL || '',        // video ke neeche channel naam (khali = nahi)
   vlen: process.env.QUIZ_VLEN || '7+3',      // 5+1 | 7+1 | 9+1
   sfx: false,       // HTML ki apni awaazein band - sirf music.mp3 wali awaaz aayegi
-  mo: true,
+  mo: false,        // clean design: motion graphics band (chaho to true karo)
   fx: true,
   tick: false,      // tik-tik beep band
   vol: '1',
@@ -184,7 +184,7 @@ function readState() {
       last: Number.isFinite(+j.last) ? +j.last : 0,
       total: Number.isFinite(+j.total) ? +j.total : 0,
       kb: !!(j && j.kb),
-      style: /^(classic|bubble|sky|jungle|sunset|magic|night|auto)$/.test(j && j.style) ? j.style : ''
+      style: /^(clean|classic|bubble|sky|jungle|sunset|magic|night|auto)$/.test(j && j.style) ? j.style : ''
     };
   } catch {
     return { used: {}, last: 0, total: 0 };
@@ -265,21 +265,21 @@ async function sendVideo(file, caption) {
 //  Colour / style: Telegram pe naam ya number likho -> agla video usi style me
 //  1 cream | 2 dark | 3 hara | 4 safed+neela (default) | 5 gehra neela+peela | 6 peela+laal
 // ---------------------------------------------------------------------
-const DEFAULT_STYLE = 'classic';
-const PAL_KEYS = ['classic', 'bubble', 'sky', 'jungle', 'sunset', 'magic', 'night'];
-const STYLE_NAMES = { classic: '1. Classic (peela + laal)', bubble: '2. Bubblegum (gulabi)', sky: '3. Sky Blue (aasmani)', jungle: '4. Jungle (hara)', sunset: '5. Sunset (narangi)', magic: '6. Magic (baingani)', night: '7. Night (dark)', auto: 'Auto (har video alag rang)' };
-const PCMD = [['night', /night|dark|kala|kaala|black|raat|काला/], ['sky', /sky|aasmani|asmani|neela|neele|nila|blue|आसमानी|नीला/], ['bubble', /bubble|gulabi|pink|गुलाबी/], ['jungle', /jungle|hara|hare|green|हरा/], ['sunset', /sunset|narangi|orange|नारंगी/], ['magic', /magic|baingani|purple|violet|jamuni|बैंगनी|जामुनी/], ['auto', /auto|random|alag/], ['classic', /classic|peela|peele|yellow|laal|\blal\b|red|पीला|लाल/]];
+const DEFAULT_STYLE = 'clean';
+const PAL_KEYS = ['classic', 'bubble', 'sky', 'jungle', 'sunset', 'magic', 'night', 'clean'];
+const STYLE_NAMES = { classic: '1. Classic (peela + laal)', bubble: '2. Bubblegum (gulabi)', sky: '3. Sky Blue (aasmani)', jungle: '4. Jungle (hara)', sunset: '5. Sunset (narangi)', magic: '6. Magic (baingani)', night: '7. Night (dark)', clean: '8. Clean (safed, simple)', auto: 'Auto (har video alag rang)' };
+const PCMD = [['clean', /clean|safed|saaf|simple|सफेद/], ['night', /night|dark|kala|kaala|black|raat|काला/], ['sky', /sky|aasmani|asmani|neela|neele|nila|blue|आसमानी|नीला/], ['bubble', /bubble|gulabi|pink|गुलाबी/], ['jungle', /jungle|hara|hare|green|हरा/], ['sunset', /sunset|narangi|orange|नारंगी/], ['magic', /magic|baingani|purple|violet|jamuni|बैंगनी|जामुनी/], ['auto', /auto|random|alag/], ['classic', /classic|peela|peele|yellow|laal|\blal\b|red|पीला|लाल/]];
 function parseStyleCmd(text) {
   const t = String(text || '').toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t || t.startsWith('/') || t.length > 40) return null;
-  const num = /^(?:rang |style |colou?r |theme )?([1-7])$/.exec(t);
+  const num = /^(?:rang |style |colou?r |theme )?([1-8])$/.exec(t);
   if (num) return PAL_KEYS[+num[1] - 1];
   for (const [k, re] of PCMD) if (re.test(t)) return k;
   return null;
 }
 // Telegram chat ke neeche rang ke buttons (reply keyboard) - button dabate hi uska text bot ko message ban kar aata hai
 const KEYBOARD = {
-  keyboard: [['🟡 Classic', '🩷 Bubblegum'], ['🩵 Sky Blue', '🟢 Jungle'], ['🟠 Sunset', '🟣 Magic'], ['🌙 Night', '🎲 Auto']],
+  keyboard: [['⚪ Clean', '🟡 Classic'], ['🩷 Bubblegum', '🩵 Sky Blue'], ['🟢 Jungle', '🟠 Sunset'], ['🟣 Magic', '🌙 Night'], ['🎲 Auto']],
   resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Rang chuno'
 };
 async function sendKeyboard(text) {
@@ -519,6 +519,7 @@ const PAGE_OVERRIDE = String.raw`
 
   // ---- STILL IMAGE video: ek hi frame poori video me, koi animation / timer / fade nahi ----
   window.makeMp4 = async function(item, buf, onProg){
+    window.__STILL = true;   // still image: clean design me timer ring nahi, card poora bhare
     const total = QD + AD, sc = VW / W;
     const rc = document.createElement('canvas'); rc.width = VW; rc.height = VH; const rctx = rc.getContext('2d');
     rctx.setTransform(1,0,0,1,0,0); rctx.clearRect(0,0,VW,VH); rctx.scale(sc,sc);
@@ -794,6 +795,23 @@ async function runOnce(attempt) {
       };
       await sendPart('TITLE', parts.title);
       await sendPart('DESCRIPTION', parts.desc);
+      // YouTube upload settings: BOLD font me (checklist)
+      try {
+        const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const lines = [
+          'Visibility: Public',
+          "Audience: No, it's NOT made for kids",
+          'Category: Education',
+          'Video language: Hindi',
+          'Comments: Allow all',
+          'Altered content: No',
+          'Shorts: video 3 min se chhota + vertical = apne aap Shorts'
+        ];
+        await sendHtml(`<b>#${qno} ⚙️ YOUTUBE SETTINGS</b>\n\n` + lines.map((l) => '✅ <b>' + esc(l) + '</b>').join('\n'),
+          `#${qno} YOUTUBE SETTINGS\n` + lines.join('\n'));
+      } catch (e) { log('YOUTUBE SETTINGS message nahi gaya (video chala gaya):', e.message); }
+      // TAGS: alag message + Copy button (YouTube tags box me seedha paste)
+      await sendPart('TAGS', 'BiharBoard, BSEB, Class12Hindi, Hindi Objective, Quiz, Shorts');
       if (voiceUsed.has('edge')) {
         try { await sendText(`ℹ️ Awaaz: backup (Edge TTS). ElevenLabs ka haal: ${JSON.stringify(eleErrs)}`); } catch {}
       }
