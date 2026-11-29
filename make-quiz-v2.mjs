@@ -184,7 +184,7 @@ function readState() {
       last: Number.isFinite(+j.last) ? +j.last : 0,
       total: Number.isFinite(+j.total) ? +j.total : 0,
       kb: !!(j && j.kb),
-      style: /^(clean|classic|bubble|sky|jungle|sunset|magic|night|auto)$/.test(j && j.style) ? j.style : ''
+      style: (j && j.sv === 2 && /^(clean|classic|bubble|sky|jungle|sunset|magic|night|auto)$/.test(j.style)) ? j.style : ''   // purana saved style (classic) ignore: sv:2 ke baad hi maana jaata hai
     };
   } catch {
     return { used: {}, last: 0, total: 0 };
@@ -192,7 +192,7 @@ function readState() {
 }
 function writeState(st) {
   const tmp = STATE_PATH + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify({ ...st, updated: new Date().toISOString() }, null, 1));
+  fs.writeFileSync(tmp, JSON.stringify({ ...st, sv: 2, updated: new Date().toISOString() }, null, 1));
   fs.renameSync(tmp, STATE_PATH);
 }
 
@@ -266,6 +266,7 @@ async function sendVideo(file, caption) {
 //  1 cream | 2 dark | 3 hara | 4 safed+neela (default) | 5 gehra neela+peela | 6 peela+laal
 // ---------------------------------------------------------------------
 const DEFAULT_STYLE = 'clean';
+const STYLE_CUTOFF = 1795927643;   // isse purane Telegram rang-message (jaise 'classic') ignore - sirf naye maane jayenge
 const PAL_KEYS = ['classic', 'bubble', 'sky', 'jungle', 'sunset', 'magic', 'night', 'clean'];
 const STYLE_NAMES = { classic: '1. Classic (peela + laal)', bubble: '2. Bubblegum (gulabi)', sky: '3. Sky Blue (aasmani)', jungle: '4. Jungle (hara)', sunset: '5. Sunset (narangi)', magic: '6. Magic (baingani)', night: '7. Night (dark)', clean: '8. Clean (safed, simple)', auto: 'Auto (har video alag rang)' };
 const PCMD = [['clean', /clean|safed|saaf|simple|सफेद/], ['night', /night|dark|kala|kaala|black|raat|काला/], ['sky', /sky|aasmani|asmani|neela|neele|nila|blue|आसमानी|नीला/], ['bubble', /bubble|gulabi|pink|गुलाबी/], ['jungle', /jungle|hara|hare|green|हरा/], ['sunset', /sunset|narangi|orange|नारंगी/], ['magic', /magic|baingani|purple|violet|jamuni|बैंगनी|जामुनी/], ['auto', /auto|random|alag/], ['classic', /classic|peela|peele|yellow|laal|\blal\b|red|पीला|लाल/]];
@@ -295,6 +296,7 @@ async function resolveStyle(state) {
     for (const u of list) {                                   // purane se naye tak: sabse naya valid colour jeetta hai
       const m = u && u.message;
       if (!m || String(m.chat && m.chat.id) !== String(CHAT_ID) || !m.text) continue;
+      if (m.date && m.date < STYLE_CUTOFF) continue;
       const k = parseStyleCmd(m.text);
       if (k) found = k;
     }
