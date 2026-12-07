@@ -168,7 +168,7 @@ body{padding-bottom:84px}
       <div class="in">
         <label>🎨 Style — neeche screen ke bottom wale 2 rang ke button se badlo</label><input type="hidden" id="pal" value="style1"><div class="small" id="stylbl"></div>
         <label>Video ki lambai (sawal + end me comment/Subscribe wala CTA, jawab nahi dikhta)</label>
-        <select id="vlen"><option value="5+1">6 sec (5 + 1)</option><option value="7+1">8 sec (7 + 1)</option><option value="7+3" selected>10 sec (7 + 3), best</option><option value="9+1">10 sec (9 + 1)</option></select>
+        <select id="vlen"><option value="7+4" selected>11 sec video: 7 sec timer + 4 sec Subscribe</option><option value="10+1">11 sec video: 10 sec timer + 1 sec Subscribe</option></select>
         <label class="chk"><input type="checkbox" id="sfx" checked> 🔊 Sound effects (whoosh, pop, ghanti chime, thud)</label>
         <label class="chk"><input type="checkbox" id="mo"> ✨ Motion graphics (rays, pop-in photo, slide options, sparkles, flash)</label>
         <label class="chk"><input type="checkbox" id="fx" checked> Engagement effects (hook, comment CTA, confetti, Subscribe)</label>
@@ -418,7 +418,7 @@ const PALS={
    opt:['#111','#111','#111','#111'],conf:['#d3121b'],btn1:'#d3121b',btn2:'#a30d14',accent:'#d3121b',cd:[606,1030,104],
    cta:{y0:1152,x0:8,x1:712,y1:1272,bg:'#f4ef2a',fg:'#1d2b57',btn:'#d3121b',btnfg:'#ffffff'}}),
  style2:mkPal({sty:2,bg1:'#fdfdfd',bg2:'#fdfdfd',hd1:'#0a2de0',hd2:'#0a2de0',hdt:'#ffd91a',card:'#ffffff',txt:'#111111',hl:'#1f3fe0',hlbg:'rgba(0,0,0,0)',mut:'#555555',chip:'#0a2de0',chipt:'#ffd91a',
-   opt:['#1f3fe0','#e8112d','#111111','#f01fc8'],conf:['#0a2de0'],btn1:'#0a2de0',btn2:'#061a9a',accent:'#0a2de0',cd:[600,965,80],
+   opt:['#1f3fe0','#e8112d','#111111','#f01fc8'],conf:['#0a2de0'],btn1:'#0a2de0',btn2:'#061a9a',accent:'#0a2de0',cd:[600,985,90],
    cta:{y0:1164,x0:0,x1:720,y1:1280,bg:'#0a2de0',fg:'#ffffff',btn:'#ffd91a',btnfg:'#111111'}})
 };
 let PAL=PALS.style1;
@@ -570,6 +570,8 @@ function drawS2(c,st,sub){
     c.save();rr(c,px,py,pw,ph,26);c.clip();c.drawImage(st.photo,px+pw/2-st.photo.width*sc/2,py+ph/2-st.photo.height*sc/2,st.photo.width*sc,st.photo.height*sc);c.restore();
     c.lineWidth=5;c.strokeStyle=BL;rr(c,px,py,pw,ph,26);c.stroke();
   }else{c.font=`170px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(SUBEMO[st.sub]||'🎯',602,690)}
+  // countdown timer (video me ulta ginta hai)
+  circleNum(c,PAL.cd[0],PAL.cd[1],PAL.cd[2],st.ans?'✔':String(QD),1,2);
   // footer
   c.fillStyle=BL;c.fillRect(0,1164,D,116);c.fillStyle=RD;c.fillRect(0,1164,D,5);
   const sh=st.sub==='gk'?'GK':sub.t.toUpperCase(),segs=[[sh+' ','#ffd91a'],['CHALLENGE ','#ffffff'],['FOR YOU','#ffd91a']];
@@ -797,7 +799,7 @@ $('zip').onclick=async()=>{
 
 
 // ---------- video (6 sec each, 1080x1920, real MP4 via WebCodecs) ----------
-let QD=7,AD=3;const VW=1080,VH=1920,FPS=30,SR=48000;
+let QD=7,AD=4;const VW=1080,VH=1920,FPS=30,SR=48000;
 const beep=(ac,dest,when,freq,dur,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(0.001,when+dur);o.connect(g);g.connect(dest);o.start(when);o.stop(when+dur+0.05)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const yieldNow=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
@@ -828,7 +830,7 @@ let _sd=20261115;const rnd=()=>{_sd=(_sd+0x6D2B79F5)|0;let t=Math.imul(_sd^(_sd>
 const CONF=Array.from({length:80},()=>({x:rnd()*W,v:500+rnd()*800,d:rnd()*0.35,r:rnd()*6.28,rs:(rnd()-.5)*12,c:['#e53935','#fdd835','#43a047','#1e88e5','#fb8c00','#8e24aa'][Math.floor(rnd()*6)],w:16+rnd()*14,h:9+rnd()*8}));
 function heartP(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.6,y-s*.2,x-s*.7,y-s*1.2,x,y-s*.4);c.bezierCurveTo(x+s*.7,y-s*1.2,x+s*1.6,y-s*.2,x,y+s*.9);c.fill()}
 function bubbleP(c,x,y,s){rr(c,x-s,y-s*.75,s*2,s*1.4,s*.35);c.fill();c.beginPath();c.moveTo(x-s*.5,y+s*.55);c.lineTo(x-s*.9,y+s*1.1);c.lineTo(x,y+s*.55);c.closePath();c.fill()}
-function applyLen(){const v=(($('vlen')&&$('vlen').value)||'7+3').split('+');QD=+v[0];AD=+v[1]}
+function applyLen(){const v=(($('vlen')&&$('vlen').value)||'7+4').split('+');QD=+v[0];AD=+v[1]}
 const liveLabel=()=>'▶ Live dekho ('+(QD+AD)+' sec)';
 function ctaBand(c,k,t,pulse,withText){
   const B=PAL.cta,x=B.x0*k,y=B.y0*k,w=(B.x1-B.x0)*k,h=(B.y1-B.y0)*k;
@@ -1003,7 +1005,7 @@ $('vid').onclick=async()=>{
         for(const an of [false,true]){render(oc,{...item,ans:an});files.push({name:nm+(an?'-answer':'')+'-v'+$('ver').value+'.png',blob:await blobOf(off)})}}
       const qdSave=QD,adSave=AD;let blob;
       try{
-        if($('vo').checked){msg.textContent='Video '+(v+1)+'/'+picks.length+': awaaz ban rahi hai...';const [vb,va]=await Promise.all([ttsFetch(ttsText(item)),ttsFetch(ansText(item))]);item.voice=vb;QD=Math.max(QD,Math.ceil(vb.duration+0.3+1.2));item.voiceA=va;AD=Math.max(AD,Math.ceil(va.duration+0.9))}
+        if($('vo').checked){msg.textContent='Video '+(v+1)+'/'+picks.length+': awaaz ban rahi hai...';const [vb,va]=await Promise.all([ttsFetch(ttsText(item)),ttsFetch(ansText(item))]);item.voice=vb;item.voiceA=va;AD=Math.max(AD,Math.ceil(va.duration+0.9))}
         blob=await makeMp4(item,buf,p=>{bar.style.width=((v+p)/picks.length*100)+'%';msg.textContent='Video '+(v+1)+'/'+picks.length+' ban rahi hai... '+Math.round(p*100)+'%'});
       }finally{QD=qdSave;AD=adSave}
       files.push({name:nm+'-1080p-v'+$('ver').value+'.mp4',blob,txt:'#'+no+'\n'+genText(b)});
@@ -1232,6 +1234,7 @@ $('tgkeys').onclick=async()=>{const m=$('tgmsg');m.textContent='Bot pe buttons b
   const $=id=>document.getElementById(id),bs=[...document.querySelectorAll('#stybar button')];
   function sync(){let v=$('pal').value;if(!PALS[v]){v='style1';$('pal').value=v}
     bs.forEach(b=>b.classList.toggle('on',b.dataset.s===v));const l=$('stylbl');if(l)l.textContent='Abhi: '+STYNAME[v]}
+  try{$('vlen').value='7+4';applyLen();$('live').textContent=liveLabel()}catch(e){}
   bs.forEach(b=>b.onclick=()=>{$('pal').value=b.dataset.s;$('pal').dispatchEvent(new Event('change'));sync()});
   $('pal').addEventListener('change',sync);sync();
   Promise.all(["italic 40px 'Archivo Black'","40px Anton","700 40px Poppins"].map(f=>document.fonts.load(f,'Quiz GK महत्वपूर्ण 5').catch(()=>{}))).then(()=>{try{draw()}catch(e){}});
