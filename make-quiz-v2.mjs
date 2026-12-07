@@ -1,5 +1,6 @@
 // =====================================================================
 //  Amrittt Edition - Quiz Video Auto Bot  (make-quiz-v2.mjs)
+//  v18: NAYE 2 STYLE (Style 1 peela+laal / Style 2 neela+rangeen) + video me 7 sec ka ULTA TIMER (7..1) + 4 sec Subscribe = 11 sec; Telegram pe sirf 2 button (🟡 Style 1 / 🔵 Style 2)
 //  v17: +44 board sawal - ch.4 अर्धनारीश्वर (Dinkar) + ch.5 रोज (Agyeya), chapter hashtags
 //  v16: SIRF Bihar Board (Hindi 12th) sawal banenge (GK band) + title/description me board hashtags (#BiharBoard2027 #BSEB #Class12Hindi ...). GK wapas chahiye to HTML me BOARD_ONLY=false
 //  v15: NAYA 'Happy Pop' design (gradient header, rangeen option cards, confetti, bada Subscribe button) + 42 Bihar Board (Hindi 12th) objective sawal, bina photo ke (np:1)
@@ -59,7 +60,7 @@ const CHAT_ID = (process.env.TELEGRAM_CHAT_ID || '').trim() || DEFAULT_CHAT_ID;
 // ---------------------------------------------------------------------
 const CONFIG = {
   chn: process.env.QUIZ_CHANNEL || '',        // video ke neeche channel naam (khali = nahi)
-  vlen: process.env.QUIZ_VLEN || '7+3',      // 5+1 | 7+1 | 9+1
+  vlen: ['7+4', '10+1'].includes(process.env.QUIZ_VLEN) ? process.env.QUIZ_VLEN : '7+4',   // 7+4 (7 sec timer + 4 sec Subscribe) | 10+1
   sfx: false,       // HTML ki apni awaazein band - sirf music.mp3 wali awaaz aayegi
   mo: false,        // clean design: motion graphics band (chaho to true karo)
   fx: true,
@@ -183,8 +184,8 @@ function readState() {
       used: j && typeof j.used === 'object' && j.used ? j.used : {},
       last: Number.isFinite(+j.last) ? +j.last : 0,
       total: Number.isFinite(+j.total) ? +j.total : 0,
-      kb: !!(j && j.kb),
-      style: (j && j.sv === 2 && /^(clean|classic|bubble|sky|jungle|sunset|magic|night|auto)$/.test(j.style)) ? j.style : ''   // purana saved style (classic) ignore: sv:2 ke baad hi maana jaata hai
+      kb: !!(j && j.kb2),
+      style: (j && j.sv === 2 && /^(style1|style2)$/.test(j.style)) ? j.style : ''   // purana saved style (classic) ignore: sv:2 ke baad hi maana jaata hai
     };
   } catch {
     return { used: {}, last: 0, total: 0 };
@@ -265,26 +266,26 @@ async function sendVideo(file, caption) {
 //  Colour / style: Telegram pe naam ya number likho -> agla video usi style me
 //  1 cream | 2 dark | 3 hara | 4 safed+neela (default) | 5 gehra neela+peela | 6 peela+laal
 // ---------------------------------------------------------------------
-const DEFAULT_STYLE = 'clean';
+const DEFAULT_STYLE = 'style1';
 const STYLE_CUTOFF = 1795927643;   // isse purane Telegram rang-message (jaise 'classic') ignore - sirf naye maane jayenge
-const PAL_KEYS = ['classic', 'bubble', 'sky', 'jungle', 'sunset', 'magic', 'night', 'clean'];
-const STYLE_NAMES = { classic: '1. Classic (peela + laal)', bubble: '2. Bubblegum (gulabi)', sky: '3. Sky Blue (aasmani)', jungle: '4. Jungle (hara)', sunset: '5. Sunset (narangi)', magic: '6. Magic (baingani)', night: '7. Night (dark)', clean: '8. Clean (safed, simple)', auto: 'Auto (har video alag rang)' };
-const PCMD = [['clean', /clean|safed|saaf|simple|सफेद/], ['night', /night|dark|kala|kaala|black|raat|काला/], ['sky', /sky|aasmani|asmani|neela|neele|nila|blue|आसमानी|नीला/], ['bubble', /bubble|gulabi|pink|गुलाबी/], ['jungle', /jungle|hara|hare|green|हरा/], ['sunset', /sunset|narangi|orange|नारंगी/], ['magic', /magic|baingani|purple|violet|jamuni|बैंगनी|जामुनी/], ['auto', /auto|random|alag/], ['classic', /classic|peela|peele|yellow|laal|\blal\b|red|पीला|लाल/]];
+const PAL_KEYS = ['style1', 'style2'];
+const STYLE_NAMES = { style1: '🟡 Style 1 (peela + laal)', style2: '🔵 Style 2 (neela + rangeen)' };
+const PCMD = [['style1', /style ?1|peela|peele|yellow|laal|\blal\b|red|पीला|लाल/], ['style2', /style ?2|neela|neele|nila|blue|नीला/]];
 function parseStyleCmd(text) {
   const t = String(text || '').toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t || t.startsWith('/') || t.length > 40) return null;
-  const num = /^(?:rang |style |colou?r |theme )?([1-8])$/.exec(t);
+  const num = /^(?:rang |style |colou?r |theme )?([1-2])$/.exec(t);
   if (num) return PAL_KEYS[+num[1] - 1];
   for (const [k, re] of PCMD) if (re.test(t)) return k;
   return null;
 }
 // Telegram chat ke neeche rang ke buttons (reply keyboard) - button dabate hi uska text bot ko message ban kar aata hai
 const KEYBOARD = {
-  keyboard: [['⚪ Clean', '🟡 Classic'], ['🩷 Bubblegum', '🩵 Sky Blue'], ['🟢 Jungle', '🟠 Sunset'], ['🟣 Magic', '🌙 Night'], ['🎲 Auto']],
-  resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Rang chuno'
+  keyboard: [['🟡 Style 1', '🔵 Style 2']],
+  resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Style chuno'
 };
 async function sendKeyboard(text) {
-  return tg('sendMessage', () => ({ chat_id: CHAT_ID, text: text || '🎨 Agle video ka rang chuno 👇', reply_markup: KEYBOARD }), false);
+  return tg('sendMessage', () => ({ chat_id: CHAT_ID, text: text || '🎨 Agle video ka style chuno 👇 (🟡 Style 1 / 🔵 Style 2)', reply_markup: KEYBOARD }), false);
 }
 let STYLE_ANNOUNCED = null;
 async function resolveStyle(state) {
@@ -304,7 +305,7 @@ async function resolveStyle(state) {
       style = found;
       if (STYLE_ANNOUNCED !== found) {
         STYLE_ANNOUNCED = found;
-        try { await sendKeyboard('🎨 Rang set: ' + STYLE_NAMES[found] + '\nAgla video isi rang me banega.'); } catch {}
+        try { await sendKeyboard('🎨 Style set: ' + STYLE_NAMES[found] + '\nAgla video isi style me banega.'); } catch {}
       }
     }
   } catch (e) { log('Telegram se colour padh nahi paya (purana style chalega):', e && e.message ? e.message : e); }
@@ -519,23 +520,22 @@ const PAGE_OVERRIDE = String.raw`
   // v15: Subscribe / comment CTA ab HTML ke render() me hi bana hai (naya 'Happy Pop' design) - alag overlay ki zarurat nahi
   window.__drawStaticCTA = function(){};
 
-  // ---- STILL IMAGE video: ek hi frame poori video me, koi animation / timer / fade nahi ----
+  // ---- VIDEO: sawal ke 7 sec me ULTA TIMER (7..1), phir 4 sec Subscribe. Sahi jawab kabhi nahi dikhta ----
   window.makeMp4 = async function(item, buf, onProg){
-    window.__STILL = true;   // still image: clean design me timer ring nahi, card poora bhare
     const total = QD + AD, sc = VW / W;
+    const mk = (st) => { const c = document.createElement('canvas'); c.width = VW; c.height = VH; const x = c.getContext('2d'); x.scale(sc, sc); render(x, st); return c; };
+    const b1 = mk({...item, ans: false, done: false, m: undefined});   // timer chalu
+    const b2 = mk({...item, ans: false, done: true,  m: undefined});   // time khatam (0), jawab nahi
     const rc = document.createElement('canvas'); rc.width = VW; rc.height = VH; const rctx = rc.getContext('2d');
-    rctx.setTransform(1,0,0,1,0,0); rctx.clearRect(0,0,VW,VH); rctx.scale(sc,sc);
-    const NQ = Math.round(QD * FPS);
-    let frame = null;
     const grab = () => { const u = rc.toDataURL('image/jpeg', 0.92); return u.slice(u.indexOf(',') + 1); };
-    render(rctx, {...item, ans: false, m: undefined});   // classic still design
-    window.__drawStaticCTA(rctx);
-    rctx.setTransform(1,0,0,1,0,0);
-    frame = grab();
     await window.__qStart(JSON.stringify({ fps: FPS, total, w: VW, h: VH, sr: SR }));
     const N = total * FPS;
     for (let i = 0; i < N; i++) {
-      await window.__qFrame(frame);
+      const el = i / FPS;
+      rctx.setTransform(1,0,0,1,0,0); rctx.globalAlpha = 1;
+      rctx.drawImage(el < QD ? b1 : b2, 0, 0);
+      fxFrame(rctx, el, sc, item);
+      await window.__qFrame(grab());
       if (i % 30 === 0) { onProg(i / N * 0.9); await yieldNow(); }
     }
     await window.__qVideoEnd();
@@ -824,7 +824,7 @@ async function runOnce(attempt) {
 
     // state save (bhejne ke baad)
     const st = await page.evaluate(() => ({ used: USED, last: LAST }));
-    writeState({ used: st.used, last: st.last, total: (state.total || 0) + 1, style, kb: !!state.kb });
+    writeState({ used: st.used, last: st.last, total: (state.total || 0) + 1, style, kb2: !!state.kb });
     log('Done. Sent quiz #' + qno);
     return true;
   } finally {
